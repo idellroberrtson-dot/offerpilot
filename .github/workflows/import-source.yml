@@ -1,0 +1,34 @@
+name: Import source snapshot
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and extract snapshot
+        run: |
+          curl -fsSL --retry 3 -o /tmp/offerpilot-src.zip "https://aka.doubaocdn.com/s/YlCoI7bk6V"
+          mkdir -p /tmp/src
+          unzip -oq /tmp/offerpilot-src.zip -d /tmp/src
+          cp -a /tmp/src/offerpilot/. .
+          ls -la
+
+      - name: Commit and push
+        run: |
+          git config user.name "OfferPilot Bot"
+          git config user.email "offerpilot-bot@users.noreply.github.com"
+          rm -f .github/workflows/import-source.yml
+          git add -A
+          git commit -m "Add OfferPilot source: backend, frontend, docs and screenshots"
+          git push origin HEAD:main
